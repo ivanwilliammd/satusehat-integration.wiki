@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 7.4+ or 8.x
+- PHP 8.0+ (7.4 tidak didukung: `src/` memakai `match`/`?->`)
 - `guzzlehttp/guzzle` ^7.8
 - `illuminate/config` ^8.0|^9.0|^10.0|^11.0|^12.0|^13.0 (optional, for Laravel)
 - `illuminate/database` ^8.0|^9.0|^10.0|^11.0|^12.0|^13.0 (optional, for Laravel)

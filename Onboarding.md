@@ -9,7 +9,7 @@ This guide walks you through setting up your development environment, obtaining 
 ## Prerequisites
 
 1. **SATUSEHAT Developer Account** — register at [https://developer.satusehat.kemkes.go.id](https://developer.satusehat.kemkes.go.id)
-2. **PHP 7.4+** or **PHP 8.x** installed
+2. **PHP 8.0+** installed (7.4 tidak didukung)
 3. **Composer** installed
 4. Internet access to reach SATUSEHAT APIs
 
