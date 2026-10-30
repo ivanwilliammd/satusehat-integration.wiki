@@ -9,6 +9,22 @@
 
 ---
 
+## Versi yang didokumentasikan
+
+Wiki ini mendokumentasikan **v4.14.1** (tag rilis terakhir di repo). Cara memastikan versi yang
+benar-benar terpasang di proyek Anda:
+
+```bash
+composer show ivanwilliammd/satusehat-integration | grep -E '^versions'
+```
+
+Gunakan `composer require ivanwilliammd/satusehat-integration:^4.14` untuk mengunci ke jalur 4.x.
+Indeks builder di halaman [PayloadBuilder](PayloadBuilder) dibangkitkan dari `src/Builder/` oleh
+`docs/scripts/build-wiki-builder-index.php` (`--check` keluar 1 bila wiki basi), sehingga jumlah
+kelas di wiki selalu sama dengan jumlah kelas di kode.
+
+---
+
 ## Overview
 
 `satusehat-integration` is an **open-source** PHP library for integrating with **SATUSEHAT** — Indonesia's national health data platform powered by FHIR R4.
@@ -16,7 +32,7 @@
 Built on the official [SATUSEHAT Platform Guidelines](https://satusehat.kemkes.go.id/platform/docs). Ships with:
 
 - **32 DataType** classes — composable FHIR R4 value objects
-- **112 PayloadBuilder** classes — fluent builders for all FHIR R4 resources
+- **141 kelas PayloadBuilder** — 139 resource FHIR R4 + 2 pembangun NON-FHIR khusus SATUSEHAT (`BillingStatus`, `PurificationDecision`)
 - **SSRequest / SSResponse** — HTTP client with OAuth2 + retry
 - **Durable queue + worker** — SQLite-backed, retry/DLQ, rate limiting, monitoring
 - **SSValidationError** — maps SATUSEHAT validation rule codes to human messages
@@ -112,7 +128,7 @@ Atomic FHIR R4 value objects. All extend `DataType` which provides a recursive `
 
 Fluent builder for each FHIR resource. Each builder accepts DataType instances and exposes a `build()` method returning a clean FHIR JSON payload.
 
-All 112 PayloadBuilder classes cover the complete FHIR R4 resource space.
+Semua 141 kelas PayloadBuilder menutup ruang resource FHIR R4 (139) ditambah 2 pembangun NON-FHIR khusus SATUSEHAT. Daftar lengkap per kelas ada di [PayloadBuilder](PayloadBuilder) dan **dibangkitkan dari `src/Builder/`**, jadi angkanya tidak bisa menyimpang dari kode.
 
 ### SSRequest / SSResponse
 

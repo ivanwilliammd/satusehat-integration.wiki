@@ -2,7 +2,7 @@
 
 ## FHIR R4 Resource Coverage
 
-**112 PayloadBuilder classes** covering the complete FHIR R4 resource space:
+**141 kelas PayloadBuilder** (139 resource FHIR R4 + 2 NON-FHIR khusus SATUSEHAT). Daftar otoritatif per kelas: [PayloadBuilder](PayloadBuilder) — dibangkitkan dari `src/Builder/`. Kelompok di bawah adalah pandangan per kategori:
 
 | Category | Resources |
 |----------|-----------|

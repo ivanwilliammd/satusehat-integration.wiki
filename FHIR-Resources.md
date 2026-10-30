@@ -1,6 +1,14 @@
 # FHIR Resources
 
-All 112 FHIR R4 resources implemented in this package.
+Semua resource FHIR R4 yang dibangun paket ini. **Angka otoritatif: 141 kelas PayloadBuilder
+(139 FHIR R4 + 2 NON-FHIR khusus SATUSEHAT)** — daftar per kelas di [PayloadBuilder](PayloadBuilder),
+dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-builder-index.php`.
+
+Dua kelompok di bawah (50 + 62 = 112) adalah himpunan yang dikurasi untuk keperluan SATUSEHAT.
+Selisihnya terhadap 141 (yaitu 29 kelas) dapat dibaca langsung dengan membandingkan dua kelompok ini
+terhadap indeks di [PayloadBuilder](PayloadBuilder) — selisih itu nyata (mis. `CatalogEntry`,
+`InsurancePlan`, `MedicinalProduct*`, `SpecimenDefinition`, `ObservationDefinition`, `ResearchStudy`,
+`CapabilityStatement`), dan tidak lagi perlu ditebak karena indeksnya dibangkitkan dari kode.
 
 ---
 
