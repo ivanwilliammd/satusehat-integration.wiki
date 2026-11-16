@@ -22,6 +22,8 @@ Gunakan `composer require ivanwilliammd/satusehat-integration:^4.14` untuk mengu
 Indeks builder di halaman [PayloadBuilder](PayloadBuilder) dibangkitkan dari `src/Builder/` oleh
 `docs/scripts/build-wiki-builder-index.php` (`--check` keluar 1 bila wiki basi), sehingga jumlah
 kelas di wiki selalu sama dengan jumlah kelas di kode.
+Sejauh mana lapisan R5 sudah berbeda dari R4 ada di [Status-Parity](Status-Parity) — juga
+dibangkitkan dari `src/`, dan memuat resep menambah perbedaan R5.
 
 ---
 
