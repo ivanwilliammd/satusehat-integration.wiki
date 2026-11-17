@@ -1,6 +1,54 @@
-# FHIR DataType Reference
+# FHIR data types
 
-All 32 DataType classes in `src/DataType/`. Every DataType extends the abstract `DataType` class which provides a recursive `toArray()` method — nested DataType objects serialize to clean FHIR JSON automatically.
+**Bahasa / Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
+
+---
+
+## English
+
+33 concrete classes in `src/DataType/`, all extending the abstract `DataType` class, which provides a
+recursive `toArray()`.
+
+### Conventions
+
+- `toArray()` converts the object and every nested `DataType` into plain FHIR JSON; `build()` on a builder
+  calls it recursively.
+- **Empty values are dropped**: `null` and `''` never reach the payload.
+- **No validation.** `Identifier` will hold any string in `value`; the server decides whether it is a valid
+  NIK.
+- **Use the constants for SATUSEHAT identifiers** — `SatusehatNonStandard::NIK` is
+  `https://fhir.kemkes.go.id/id/nik`; a hand-typed `id/NIK` is a different system as far as FHIR is
+  concerned.
+
+The per-class field tables below are kept in English: the field names are English in the FHIR
+specification, and translating the description while leaving the name would create two vocabularies for one
+field.
+
+---
+
+## Bahasa Indonesia
+
+33 kelas konkret di `src/DataType/`, semuanya turunan kelas abstrak `DataType` yang menyediakan `toArray()`
+rekursif.
+
+### Kebiasaan yang berlaku
+
+- `toArray()` mengubah objek dan setiap `DataType` bersarang menjadi JSON FHIR biasa; `build()` pada builder
+  memanggilnya secara rekursif.
+- **Nilai kosong dibuang**: `null` dan `''` tidak pernah sampai ke payload.
+- **Tanpa validasi.** `Identifier` akan menerima string apa pun di `value`; server yang memutuskan apakah
+  itu NIK yang sah.
+- **Pakai konstanta untuk identifier SATUSEHAT** — `SatusehatNonStandard::NIK` bernilai
+  `https://fhir.kemkes.go.id/id/nik`; `id/NIK` yang ditulis tangan adalah sistem berbeda bagi FHIR.
+
+Tabel field per kelas di bawah sengaja dibiarkan berbahasa Inggris: nama field-nya memang Inggris di
+spesifikasi FHIR, dan menerjemahkan keterangan sementara namanya tetap akan menciptakan dua kosakata untuk
+satu field.
+
+---
+
+
+33 concrete DataType classes in `src/DataType/`. Every DataType extends the abstract `DataType` class which provides a recursive `toArray()` method — nested DataType objects serialize to clean FHIR JSON automatically.
 
 ---
 
@@ -36,7 +84,7 @@ use Satusehat\Integration\DataType\Identifier;
 use Satusehat\Integration\DataType\Period;
 
 $identifier = new Identifier(
-    system: 'https://fhir.kemkes.go.id/id/NIK',
+    system: 'https://fhir.kemkes.go.id/id/nik',
     value: '3312345678901234',
     use: 'official',
     type: null,
@@ -45,7 +93,7 @@ $identifier = new Identifier(
 
 // toArray():
 // [
-//     'system' => 'https://fhir.kemkes.go.id/id/NIK',
+//     'system' => 'https://fhir.kemkes.go.id/id/nik',
 //     'value'  => '3312345678901234',
 //     'use'    => 'official',
 //     'period' => ['start' => '2020-01-01']
@@ -56,7 +104,7 @@ $identifier = new Identifier(
 |----------|------|-------------|
 | `use` | `?string` | `usual`, `official`, `temp`, `nickname`, `anonymous`, `old`, `maiden` |
 | `type` | `?CodeableConcept` | Type of identifier |
-| `system` | `?string` | Namespace URI (e.g. `https://fhir.kemkes.go.id/id/NIK`) |
+| `system` | `?string` | Namespace URI (e.g. `https://fhir.kemkes.go.id/id/nik`) |
 | `value` | `?string` | The actual identifier value |
 | `period` | `?Period` | Time period the identifier is valid |
 | `assigner` | `?Reference` | Organization that assigned the identifier |
