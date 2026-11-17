@@ -1,34 +1,87 @@
 # PayloadBuilder
 
-Namespace: `Satusehat\Integration\Builder`
-
-Builder classes for constructing FHIR resource payloads with a fluent API.
+**Bahasa / Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 
 ---
 
-## Base Class: Builder
+## English
+
+Namespace `Satusehat\Integration\Builder`. One builder per resource, 141 in total.
+
+### Base class
 
 ```php
 abstract class Builder
 {
     protected array $data = [];
+
     protected function set(string $key, mixed $value): void
-    protected function push(string $key, mixed $value): void
+    protected function push(string $key, mixed $value): void   // appends to a 0..* element
     protected function merge(array $arr): void
     public function build(): array
 }
 ```
 
+`set()` writes a field, `push()` appends to a repeating field, `merge()` folds an array in, and
+`build()` returns the payload with empty values removed.
+
+### Conventions
+
+- **Fluent setters.** Every `set*` / `add*` returns `$this`, so calls chain.
+- **Empty values are dropped.** `null`, `''`, and empty arrays never reach the payload — which is why a
+  required field can be missing from a payload that looked complete in code.
+- **Data types are objects.** `Identifier`, `HumanName`, `CodeableConcept`, `Reference`, `Quantity`,
+  `Period`, … live in `src/DataType/` (33 classes) and are converted on `build()`.
+- **No validation in the builder.** The server decides; `SSValidationError` reads the verdict, and
+  `Conformance\R4ElementGuard` catches unknown top-level elements before the request.
+- **Seven builders target names that do not exist in FHIR R4.** They are marked `not in R4` in the index
+  and carry `@deprecated`; a FHIR R4 server rejects those payloads.
+
 ---
 
-## Semua kelas PayloadBuilder
+## Bahasa Indonesia
+
+Namespace `Satusehat\Integration\Builder`. Satu builder per resource, total 141.
+
+### Kelas dasar
+
+```php
+abstract class Builder
+{
+    protected array $data = [];
+
+    protected function set(string $key, mixed $value): void
+    protected function push(string $key, mixed $value): void   // menambah ke elemen 0..*
+    protected function merge(array $arr): void
+    public function build(): array
+}
+```
+
+`set()` menulis satu field, `push()` menambah ke field berulang, `merge()` melipat array, dan `build()`
+mengembalikan payload dengan nilai kosong dibuang.
+
+### Kebiasaan yang berlaku
+
+- **Setter fluent.** Setiap `set*` / `add*` mengembalikan `$this`, jadi bisa dirangkai.
+- **Nilai kosong dibuang.** `null`, `''`, dan array kosong tidak pernah sampai ke payload — karena itu
+  field wajib bisa hilang dari payload yang terlihat lengkap di kode.
+- **Tipe data berupa objek.** `Identifier`, `HumanName`, `CodeableConcept`, `Reference`, `Quantity`,
+  `Period`, dan seterusnya ada di `src/DataType/` (33 kelas) dan dikonversi saat `build()`.
+- **Tanpa validasi di builder.** Server yang memutuskan; `SSValidationError` membaca putusannya, dan
+  `Conformance\R4ElementGuard` menangkap elemen tingkat atas yang tidak dikenal sebelum permintaan.
+- **Tujuh builder menyasar nama yang tidak ada di FHIR R4.** Bertanda `not in R4` di indeks dan membawa
+  `@deprecated`; server FHIR R4 akan menolak payload tersebut.
+
+---
+
+## Builder index
 
 <!-- GENERATED:builder-index:start -->
-**141 kelas PayloadBuilder** — 139 resource FHIR R4 + 2 pembangun NON-FHIR khusus SATUSEHAT (BillingStatus, PurificationDecision).
+**141 PayloadBuilder classes** — 134 FHIR R4 resources + 7 NON-FHIR builders specific to SATUSEHAT (BillingStatus, ChargeItemResponse, GenomicStudy, ImagingManifest, ImagingSelection, PurificationDecision, ResourceGuide).
 
-Indeks di bawah dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-builder-index.php` — jangan disunting tangan.
+The index below is generated from `src/Builder/` by `docs/scripts/build-wiki-builder-index.php` — do not edit by hand.
 
-| # | Resource | Class | Key Methods | FHIR Spec |
+| # | Resource | Class | Key methods | FHIR spec |
 |---|----------|-------|-------------|-----------|
 | 1 | Account | PayloadBuilderAccount | setStatus(), setType(), setName(), addSubject() | [HL7 FHIR](https://hl7.org/fhir/R4/account.html) |
 | 2 | ActivityDefinition | PayloadBuilderActivityDefinition | setId(), addIdentifier(), setStatus(), setDescription() | [HL7 FHIR](https://hl7.org/fhir/R4/activity-definition.html) |
@@ -38,7 +91,7 @@ Indeks di bawah dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-b
 | 6 | AppointmentResponse | PayloadBuilderAppointmentResponse | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/appointment-response.html) |
 | 7 | AuditEvent | PayloadBuilderAuditEvent | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/audit-event.html) |
 | 8 | Basic | PayloadBuilderBasic | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/basic.html) |
-| 9 | BillingStatus | PayloadBuilderBillingStatus | setId(), addIdentifier(), setStatus(), setInsurer() | [HL7 FHIR](https://hl7.org/fhir/R4/billing-status.html) |
+| 9 | BillingStatus | PayloadBuilderBillingStatus | setId(), addIdentifier(), setStatus(), setInsurer() | **not in R4** |
 | 10 | Binary | PayloadBuilderBinary | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/binary.html) |
 | 11 | BiologicallyDerivedProduct | PayloadBuilderBiologicallyDerivedProduct | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/biologically-derived-product.html) |
 | 12 | BodyStructure | PayloadBuilderBodyStructure | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/body-structure.html) |
@@ -49,7 +102,7 @@ Indeks di bawah dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-b
 | 17 | CatalogEntry | PayloadBuilderCatalogEntry | setId(), addIdentifier(), setStatus(), setType() | [HL7 FHIR](https://hl7.org/fhir/R4/catalog-entry.html) |
 | 18 | ChargeItem | PayloadBuilderChargeItem | setId(), addIdentifier(), setStatus(), setPartOf() | [HL7 FHIR](https://hl7.org/fhir/R4/charge-item.html) |
 | 19 | ChargeItemDefinition | PayloadBuilderChargeItemDefinition | setId(), addIdentifier(), setUrl(), setVersion() | [HL7 FHIR](https://hl7.org/fhir/R4/charge-item-definition.html) |
-| 20 | ChargeItemResponse | PayloadBuilderChargeItemResponse | setId(), addIdentifier(), setStatus(), setChargeItem() | [HL7 FHIR](https://hl7.org/fhir/R4/charge-item-response.html) |
+| 20 | ChargeItemResponse | PayloadBuilderChargeItemResponse | setId(), addIdentifier(), setStatus(), setChargeItem() | **not in R4** |
 | 21 | Claim | PayloadBuilderClaim | setId(), addIdentifier(), setStatus(), setType() | [HL7 FHIR](https://hl7.org/fhir/R4/claim.html) |
 | 22 | ClaimResponse | PayloadBuilderClaimResponse | setId(), addIdentifier(), setStatus(), setType() | [HL7 FHIR](https://hl7.org/fhir/R4/claim-response.html) |
 | 23 | ClinicalImpression | PayloadBuilderClinicalImpression | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/clinical-impression.html) |
@@ -84,13 +137,13 @@ Indeks di bawah dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-b
 | 52 | ExplanationOfBenefit | PayloadBuilderExplanationOfBenefit | setId(), addIdentifier(), setStatus(), setType() | [HL7 FHIR](https://hl7.org/fhir/R4/explanation-of-benefit.html) |
 | 53 | FamilyMemberHistory | PayloadBuilderFamilyMemberHistory | setId(), addIdentifier(), setInstantiatesCanonical(), setStatus() | [HL7 FHIR](https://hl7.org/fhir/R4/family-member-history.html) |
 | 54 | Flag | PayloadBuilderFlag | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/flag.html) |
-| 55 | GenomicStudy | PayloadBuilderGenomicStudy | setMetaProfile(), setId(), addIdentifier(), setStatus() | [HL7 FHIR](https://hl7.org/fhir/R4/genomic-study.html) |
+| 55 | GenomicStudy | PayloadBuilderGenomicStudy | setMetaProfile(), setId(), addIdentifier(), setStatus() | **not in R4** |
 | 56 | Goal | PayloadBuilderGoal | setId(), addIdentifier(), setLifecycleStatus(), setDescription() | [HL7 FHIR](https://hl7.org/fhir/R4/goal.html) |
 | 57 | Group | PayloadBuilderGroup | setMetaProfile(), setId(), addIdentifier(), setActive() | [HL7 FHIR](https://hl7.org/fhir/R4/group.html) |
 | 58 | GuidanceResponse | PayloadBuilderGuidanceResponse | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/guidance-response.html) |
 | 59 | HealthcareService | PayloadBuilderHealthcareService | setId(), addIdentifier(), setStatus(), setName() | [HL7 FHIR](https://hl7.org/fhir/R4/healthcare-service.html) |
-| 60 | ImagingManifest | PayloadBuilderImagingManifest | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/imaging-manifest.html) |
-| 61 | ImagingSelection | PayloadBuilderImagingSelection | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/imaging-selection.html) |
+| 60 | ImagingManifest | PayloadBuilderImagingManifest | setId(), addIdentifier(), setStatus(), setCode() | **not in R4** |
+| 61 | ImagingSelection | PayloadBuilderImagingSelection | setId(), addIdentifier(), setStatus(), setCode() | **not in R4** |
 | 62 | ImagingStudy | PayloadBuilderImagingStudy | setId(), addIdentifier(), setStatus(), addModality() | [HL7 FHIR](https://hl7.org/fhir/R4/imaging-study.html) |
 | 63 | Immunization | PayloadBuilderImmunization | setMetaProfile(), setId(), addIdentifier(), setStatus() | [HL7 FHIR](https://hl7.org/fhir/R4/immunization.html) |
 | 64 | ImmunizationEvaluation | PayloadBuilderImmunizationEvaluation | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/immunization-evaluation.html) |
@@ -138,7 +191,7 @@ Indeks di bawah dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-b
 | 106 | PractitionerRole | PayloadBuilderPractitionerRole | setId(), addIdentifier(), setActive(), setPractitioner() | [HL7 FHIR](https://hl7.org/fhir/R4/practitioner-role.html) |
 | 107 | Procedure | PayloadBuilderProcedure | setId(), addIdentifier(), setStatus(), setCategory() | [HL7 FHIR](https://hl7.org/fhir/R4/procedure.html) |
 | 108 | Provenance | PayloadBuilderProvenance | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/provenance.html) |
-| 109 | PurificationDecision | PayloadBuilderPurificationDecision | setId(), addIdentifier(), setStatus(), setInsurer() | [HL7 FHIR](https://hl7.org/fhir/R4/purification-decision.html) |
+| 109 | PurificationDecision | PayloadBuilderPurificationDecision | setId(), addIdentifier(), setStatus(), setInsurer() | **not in R4** |
 | 110 | Questionnaire | PayloadBuilderQuestionnaire | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/questionnaire.html) |
 | 111 | QuestionnaireResponse | PayloadBuilderQuestionnaireResponse | setId(), setStatus(), setQuestionnaire(), setSubject() | [HL7 FHIR](https://hl7.org/fhir/R4/questionnaire-response.html) |
 | 112 | RelatedPerson | PayloadBuilderRelatedPerson | setId(), addIdentifier(), setActive(), setPatient() | [HL7 FHIR](https://hl7.org/fhir/R4/related-person.html) |
@@ -147,7 +200,7 @@ Indeks di bawah dibangkitkan dari `src/Builder/` oleh `docs/scripts/build-wiki-b
 | 115 | ResearchElementDefinition | PayloadBuilderResearchElementDefinition | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/research-element-definition.html) |
 | 116 | ResearchStudy | PayloadBuilderResearchStudy | setId(), addIdentifier(), setStatus(), setTitle() | [HL7 FHIR](https://hl7.org/fhir/R4/research-study.html) |
 | 117 | ResearchSubject | PayloadBuilderResearchSubject | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/research-subject.html) |
-| 118 | ResourceGuide | PayloadBuilderResourceGuide | setId(), addIdentifier(), setStatus(), setName() | [HL7 FHIR](https://hl7.org/fhir/R4/resource-guide.html) |
+| 118 | ResourceGuide | PayloadBuilderResourceGuide | setId(), addIdentifier(), setStatus(), setName() | **not in R4** |
 | 119 | RiskAssessment | PayloadBuilderRiskAssessment | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/risk-assessment.html) |
 | 120 | RiskEvidenceSynthesis | PayloadBuilderRiskEvidenceSynthesis | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/risk-evidence-synthesis.html) |
 | 121 | Schedule | PayloadBuilderSchedule | setId(), addIdentifier(), setStatus(), setCode() | [HL7 FHIR](https://hl7.org/fhir/R4/schedule.html) |
