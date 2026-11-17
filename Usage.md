@@ -1,6 +1,12 @@
 # Usage
 
-## Basic Usage Pattern
+**Bahasa / Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
+
+---
+
+## English
+
+### Basic Usage Pattern
 
 All API calls follow the same pattern:
 
@@ -30,7 +36,7 @@ if ($resp->isSuccess()) {
 
 ---
 
-## OAuth2 Flow
+### OAuth2 Flow
 
 The `OAuth2Client` handles the full OAuth2 flow automatically:
 
@@ -56,7 +62,7 @@ $ss = new SSRequest(
 );
 ```
 
-### Manual Token Access
+#### Manual Token Access
 
 ```php
 $oauth2 = new OAuth2Client();
@@ -72,9 +78,9 @@ $orgId = $oauth2->organization_id;
 
 ---
 
-## SSRequest Methods
+### SSRequest Methods
 
-### GET — Read a resource
+#### GET — Read a resource
 
 ```php
 // Get a single resource by ID
@@ -82,25 +88,25 @@ $resp = $ss->get('Patient/12345678-1234-1234-1234-123456789012');
 
 // Search with query parameters
 $resp = $ss->get('Patient', [
-    'identifier' => 'https://fhir.kemkes.go.id/id/NIK|3312345678901234',
+    'identifier' => 'https://fhir.kemkes.go.id/id/nik|3312345678901234',
     'birthdate' => '1990-01-15',
     '_count' => 20,
 ]);
 ```
 
-### POST — Create a resource
+#### POST — Create a resource
 
 ```php
 $resp = $ss->post('Patient', $patientPayload);
 ```
 
-### PUT — Update (full) a resource
+#### PUT — Update (full) a resource
 
 ```php
 $resp = $ss->put('Patient/12345678-1234-1234-1234-123456789012', $patientPayload);
 ```
 
-### PATCH — Partial update
+#### PATCH — Partial update
 
 ```php
 // JSON Patch (application/json-patch+json)
@@ -114,13 +120,13 @@ $resp = $ss->patchFhirPath('Patient/12345678-1234-1234-1234-123456789012', [
 ]);
 ```
 
-### DELETE — Remove a resource
+#### DELETE — Remove a resource
 
 ```php
 $resp = $ss->delete('Patient/12345678-1234-1234-1234-123456789012');
 ```
 
-### Bundle — Batch / Transaction
+#### Bundle — Batch / Transaction
 
 ```php
 $resp = $ss->postBundle('Bundle', $bundlePayload);
@@ -128,7 +134,7 @@ $resp = $ss->postBundle('Bundle', $bundlePayload);
 
 ---
 
-## SSResponse Methods
+### SSResponse Methods
 
 ```php
 $resp = $ss->post('Patient', $patientPayload);
@@ -156,7 +162,192 @@ $resp->getErrorMessages();  // string[] — extracts issue[].details.text from O
 
 ---
 
-## Complete Example: Patient + Encounter + Observation
+### Retry & Error Handling
+
+SSRequest handles retry automatically:
+
+| HTTP Code | Behavior |
+|-----------|----------|
+| 401 Unauthorized | Auto-refresh token + retry (up to `maxRetries`) |
+| 429 Rate Limited | Wait `Retry-After` header + retry |
+| 5xx Server Error | Exponential backoff retry |
+| 400/403/404/409/412/422 | Return immediately (no retry — likely a payload error) |
+
+```php
+// Custom config
+$ss = new SSRequest($oauth2, config: [
+    'timeout' => 60,
+    'maxRetries' => 3,
+    'verify' => true,
+    'headers' => ['X-Custom-Header' => 'value'],
+]);
+```
+---
+
+## Bahasa Indonesia
+
+### Pola pemakaian dasar
+
+Semua panggilan API mengikuti pola yang sama:
+
+1. Siapkan `OAuth2Client` — memuat kredensial dari env
+2. Siapkan `SSRequest` dengan klien OAuth2 tersebut
+3. Bangun payload FHIR memakai DataType + PayloadBuilder
+4. Kirim lewat `$ss->post()` / `$ss->get()` / dan seterusnya
+5. Periksa `SSResponse`
+
+```php
+use Satusehat\Integration\SSRequest\SSRequest;
+use Satusehat\Integration\OAuth2Client;
+
+$ss = new SSRequest(new OAuth2Client());
+
+$resp = $ss->post('Patient', $patientPayload);
+
+if ($resp->isSuccess()) {
+    $id = $resp->getResourceId();
+} else {
+    $errors = $resp->getErrorMessages();
+}
+```
+
+### Alur OAuth2
+
+`OAuth2Client` menangani seluruh alur OAuth2 secara otomatis:
+
+1. Pada permintaan pertama, mengambil bearer token dari endpoint auth SATUSEHAT
+2. Menempelkan token ke semua permintaan berikutnya
+3. Ketika server membalas HTTP 401, token disegarkan lalu permintaan diulang
+
+```php
+use Satusehat\Integration\OAuth2Client;
+use Satusehat\Integration\SSRequest\SSRequest;
+
+$oauth2 = new OAuth2Client();
+$ss = new SSRequest($oauth2);
+
+// Token yang sudah ada bisa diberikan langsung
+$ss = new SSRequest(token: 'your-bearer-token-here');
+
+// Atau dengan base URL khusus
+$ss = new SSRequest(
+    oauth2: new OAuth2Client(),
+    baseUrl: 'https://api-satusehat-stg.dto.kemkes.go.id/fhir-r4/v1'
+);
+```
+
+#### Akses token manual
+
+```php
+$oauth2 = new OAuth2Client();
+$token = $oauth2->token(); // token bearer saat ini
+
+// Memaksa penyegaran
+$oauth2->refreshToken();
+
+// Memeriksa lingkungan
+$env = $oauth2->satusehat_env; // 'DEV' | 'STG' | 'PROD'
+$orgId = $oauth2->organization_id;
+```
+
+### Metode SSRequest
+
+#### GET — membaca resource
+
+```php
+// Satu resource berdasarkan ID
+$resp = $ss->get('Patient/12345678-1234-1234-1234-123456789012');
+
+// Pencarian dengan parameter kueri
+$resp = $ss->get('Patient', [
+    'identifier' => 'https://fhir.kemkes.go.id/id/nik|3312345678901234',
+    'birthdate' => '1990-01-15',
+    '_count' => 20,
+]);
+```
+
+#### POST — membuat resource
+
+```php
+$resp = $ss->post('Patient', $patientPayload);
+```
+
+#### PUT — memperbarui seluruh resource
+
+```php
+$resp = $ss->put('Patient/12345678-1234-1234-1234-123456789012', $patientPayload);
+```
+
+#### PATCH — pembaruan sebagian
+
+```php
+// JSON Patch (application/json-patch+json)
+$resp = $ss->patch('Patient/12345678-1234-1234-1234-123456789012', [
+    ['op' => 'replace', 'path' => '/name/0/given/0', 'value' => 'Jane']
+]);
+
+// FHIRPath Patch
+$resp = $ss->patchFhirPath('Patient/12345678-1234-1234-1234-123456789012', [
+    ['path' => 'Patient.name.given[0]', 'value' => 'Jane']
+]);
+```
+
+#### DELETE — menghapus resource
+
+```php
+$resp = $ss->delete('Patient/12345678-1234-1234-1234-123456789012');
+```
+
+#### Bundle — batch / transaksi
+
+```php
+$resp = $ss->postBundle('Bundle', $bundlePayload);
+```
+
+### Metode SSResponse
+
+```php
+$resp = $ss->post('Patient', $patientPayload);
+
+$resp->isSuccess();    // bool — true bila 2xx
+$resp->isError();      // bool — true bila bukan 2xx
+
+$resp->getHttpCode();  // int — kode status HTTP
+$resp->getBody();      // array — body respons terurai
+$resp->getContent();   // string — respons mentah
+
+$resp->getResourceId();     // string|null — id resource (POST, entri Bundle)
+$resp->get('Patient');      // alias getResourceId()
+
+$resp->getErrorMessages();  // string[] — issue[].details.text dari OperationOutcome
+```
+
+### Retry dan penanganan galat
+
+`SSRequest` menangani retry otomatis:
+
+| Kode HTTP | Perilaku |
+|-----------|----------|
+| 401 Unauthorized | Segarkan token otomatis + ulangi (sampai `maxRetries`) |
+| 429 Rate Limited | Tunggu header `Retry-After` + ulangi |
+| 5xx Server Error | Ulangi dengan backoff eksponensial |
+| 400/403/404/409/412/422 | Langsung dikembalikan (tidak diulang — kemungkinan galat payload) |
+
+```php
+// Konfigurasi khusus
+$ss = new SSRequest($oauth2, config: [
+    'timeout' => 60,
+    'maxRetries' => 3,
+    'verify' => true,
+    'headers' => ['X-Custom-Header' => 'value'],
+]);
+```
+
+---
+
+## Complete example: Patient + Encounter + Observation
+
+Contoh yang sama dipakai kedua bahasa; komentar di dalam kode berbahasa Inggris.
 
 ```php
 use Satusehat\Integration\SSRequest\SSRequest;
@@ -277,24 +468,3 @@ $resp = $ss->post('Observation', $observation);
 ```
 
 ---
-
-## Retry & Error Handling
-
-SSRequest handles retry automatically:
-
-| HTTP Code | Behavior |
-|-----------|----------|
-| 401 Unauthorized | Auto-refresh token + retry (up to `maxRetries`) |
-| 429 Rate Limited | Wait `Retry-After` header + retry |
-| 5xx Server Error | Exponential backoff retry |
-| 400/403/404/409/412/422 | Return immediately (no retry — likely a payload error) |
-
-```php
-// Custom config
-$ss = new SSRequest($oauth2, config: [
-    'timeout' => 60,
-    'maxRetries' => 3,
-    'verify' => true,
-    'headers' => ['X-Custom-Header' => 'value'],
-]);
-```
