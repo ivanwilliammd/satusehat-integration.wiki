@@ -26,11 +26,39 @@ serta FHIR R4 untuk SATUSEHAT, dari instalasi yang sama.
 - **ACK/NAK.** `Ack::build()` produces `AA`/`AE`/`AR` with MSA-2 echoing MSH-10, so the sender can
   correlate the acknowledgement with what it sent.
 
+### Sending: `Client`
+
+```php
+$client = new Client('10.0.0.21:2575', timeout: 10.0, retries: 2);
+$result = $client->send($msg);          // SendResult: code, controlId, text, attempts, latencyMs
+```
+
+Two rules that matter operationally:
+
+- **Transport failures retry, verdicts do not.** A timeout or a closed socket is retried with linear
+  backoff; an `AE`/`AR` is returned to the caller. Retrying an application rejection turns one bad
+  message into a thousand.
+- **MSA-2 must echo MSH-10.** A reply with a different control id is a stale or misrouted ACK and
+  raises instead of being counted as success.
+
+### Validation: profiles are data
+
+```php
+$issues = Profiles::oruR01()->validate($msg);   // ADT_A01, ADT_A08, ORU_R01 built in
+$issues = Profile::fromArray([
+    'required_segments' => ['MSH', 'PID', 'OBR', 'OBX'],
+    'required_fields' => ['OBX.5' => 'Observation value'],
+    'allowed_values' => ['OBX.11' => ['F', 'P', 'C', 'X']],
+])->validate($msg);
+```
+
+Errors block, warnings do not (`passes()`). A new vendor is one array, not a class ported to five
+languages.
+
 ### What is not implemented
 
-Conformance profiles per vendor, HL7 v2 table validation, batch messages, and an MLLP client with
-automatic reconnect. The parser is deliberately generic: fields it does not model are preserved, so
-an unknown profile still round-trips byte-for-byte.
+Vendor profiles beyond the three built in, HL7 v2 table validation, batch messages, and a supervised
+MLLP daemon. The framing primitives and `Mllp::read()` exist; the supervisor loop is the operator's.
 
 ### Minimal server
 
@@ -62,11 +90,40 @@ while (($er7 = Mllp::read($conn)) !== null) {
 - **ACK/NAK.** `Ack::build()` menghasilkan `AA`/`AE`/`AR` dengan MSA-2 memantulkan MSH-10, sehingga
   pengirim bisa mencocokkan ACK dengan pesan yang dikirimnya.
 
+### Mengirim: `Client`
+
+```php
+$client = new Client('10.0.0.21:2575', timeout: 10.0, retries: 2);
+$result = $client->send($msg);          // SendResult: code, controlId, text, attempts, latencyMs
+```
+
+Dua aturan yang menentukan di lapangan:
+
+- **Kegagalan transport diulang, keputusan aplikasi tidak.** Timeout atau socket tertutup diulang
+  dengan backoff linear; `AE`/`AR` dikembalikan ke pemanggil. Mengulang penolakan aplikasi mengubah
+  satu pesan buruk menjadi seribu.
+- **MSA-2 wajib memantulkan MSH-10.** Balasan dengan control id berbeda adalah ACK basi atau salah
+  rute, dan harus melempar galat — bukan dihitung sukses.
+
+### Validasi: profil adalah data
+
+```php
+$issues = Profiles::oruR01()->validate($msg);   // ADT_A01, ADT_A08, ORU_R01 bawaan
+$issues = Profile::fromArray([
+    'required_segments' => ['MSH', 'PID', 'OBR', 'OBX'],
+    'required_fields' => ['OBX.5' => 'Observation value'],
+    'allowed_values' => ['OBX.11' => ['F', 'P', 'C', 'X']],
+])->validate($msg);
+```
+
+Error memblokir, warning tidak (`passes()`). Vendor baru cukup satu array, bukan kelas yang harus
+diport ke lima bahasa.
+
 ### Yang belum ada
 
-Profil conformance per vendor, validasi tabel HL7 v2, pesan batch, dan klien MLLP dengan reconnect
-otomatis. Parser sengaja generik: field yang tidak dimodelkan tetap disimpan, jadi profil yang belum
-dikenal pun tetap bolak-balik tanpa perubahan byte.
+Profil vendor di luar tiga yang bawaan, validasi tabel HL7 v2, pesan batch, dan daemon MLLP yang
+diawasi supervisor. Primitive framing dan `Mllp::read()` sudah ada; loop supervisornya milik
+operator.
 
 ### Server minimal
 
