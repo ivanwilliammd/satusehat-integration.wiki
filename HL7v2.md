@@ -55,6 +55,31 @@ $issues = Profile::fromArray([
 Errors block, warnings do not (`passes()`). A new vendor is one array, not a class ported to five
 languages.
 
+
+### Batches
+
+A batch is not a message: it starts with `FHS`, so `Message::parse()` would refuse the whole file.
+
+```php
+$messages = Batch::parse($fileEr7);             // FHS/BHS … BTS/FTS, or bare messages
+Batch::declaredCount($fileEr7);                 // from BTS|2 — compare with count($messages)
+$file = Batch::wrap($messages, 'SIMRS', 'LAB');
+```
+
+A truncated transfer produces fewer messages than the trailer promised, and that comparison is the
+cheapest integrity check HL7 v2 offers.
+
+### Persistent connections
+
+```php
+$results = (new Client('10.0.0.21:2575'))->session($messages);
+```
+
+One socket, one result per message, in order; reconnect only when the link died. `MllpReader` keeps
+the bytes that arrive after a complete frame, because one `fread()` on a persistent connection often
+returns two or three ACKs at once — a stateless reader would return the first and discard the rest,
+then wait forever for a reply it already had.
+
 ### What is not implemented
 
 Vendor profiles beyond the three built in, HL7 v2 table validation, batch messages, and a supervised
@@ -118,6 +143,31 @@ $issues = Profile::fromArray([
 
 Error memblokir, warning tidak (`passes()`). Vendor baru cukup satu array, bukan kelas yang harus
 diport ke lima bahasa.
+
+
+### Batch
+
+Batch bukan pesan: segmen pertamanya `FHS`, sehingga `Message::parse()` akan menolak seluruh berkas.
+
+```php
+$messages = Batch::parse($fileEr7);             // FHS/BHS … BTS/FTS, atau rangkaian pesan tanpa amplop
+Batch::declaredCount($fileEr7);                 // dari BTS|2 — bandingkan dengan count($messages)
+$file = Batch::wrap($messages, 'SIMRS', 'LAB');
+```
+
+Transfer terpotong menghasilkan pesan lebih sedikit daripada yang dijanjikan trailer, dan perbandingan
+itu pemeriksaan integritas termurah yang dimiliki HL7 v2.
+
+### Koneksi persisten
+
+```php
+$results = (new Client('10.0.0.21:2575'))->session($messages);
+```
+
+Satu socket, satu hasil per pesan, berurutan; reconnect hanya bila koneksi benar-benar putus.
+`MllpReader` menyimpan byte yang datang setelah frame lengkap, karena satu `fread()` pada koneksi
+persisten sering mengembalikan dua atau tiga ACK sekaligus — reader tanpa state akan mengembalikan
+yang pertama dan membuang sisanya, lalu menunggu selamanya balasan yang sudah diterima.
 
 ### Yang belum ada
 
