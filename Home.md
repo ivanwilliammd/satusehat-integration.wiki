@@ -14,7 +14,7 @@ composer require ivanwilliammd/satusehat-integration
 
 | Item | Count | Evidence |
 | --- | --- | --- |
-| Version | 4.19.0 | this repository's tag / registry (Packagist) |
+| Version | 4.20.0 | this repository's tag / registry (Packagist) |
 | Payload builders | 141 | `src/Builder` |
 | Parsers | 142 | `src/Parser` |
 | Datatypes | 33 | datatype module |
@@ -79,6 +79,7 @@ Aturan yang berlaku di semua port:
 ## Halaman lain / Other pages
 
 - [Parity](Parity) — capability table across the five SDKs / tabel kemampuan kelima SDK
-- [Installation](Installation) · [Usage](Usage) · [PayloadBuilder](PayloadBuilder)
+- [Installation](Installation) · [Seed data](Seed-Data) · [Usage](Usage) · [PayloadBuilder](PayloadBuilder)
+- [Seed data](Seed-Data) — master-data CSVs come from terminology.ivanmd.id/unduh, not from `vendor/`
 - [Error-Handling](Error-Handling) · [FHIR-Resources](FHIR-Resources) · [FHIR-DataTypes](FHIR-DataTypes) · [HL7v2](HL7v2)
 - [CDA](CDA)

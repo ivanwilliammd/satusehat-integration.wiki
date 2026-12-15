@@ -78,6 +78,14 @@ Credentials live in `.env` only. Never commit them, and never print them in a lo
 php artisan migrate
 ```
 
+#### 4. Master data (CSV)
+
+The CSV exports are no longer shipped in the package. Download what you need from
+[terminology.ivanmd.id/unduh](https://terminology.ivanmd.id/unduh), save each file as
+`database/seeders/csv/<dataset>.csv`, then publish and run its seeder. The file list, column
+alignment, and the four licence-restricted exports (SNOMED CT, LOINC, FHIR term/valueset) are in
+[Seed data](Seed-Data).
+
 The tables are `satusehat_log`, `satusehat_token`, and `satusehat_queue`. Their names are configurable (see
 below), so a second installation in the same database does not collide.
 
@@ -197,6 +205,14 @@ Kredensial hanya di `.env`. Jangan di-commit, dan jangan pernah dicetak ke baris
 ```bash
 php artisan migrate
 ```
+
+#### 4. Data master (CSV)
+
+Ekspor CSV tidak lagi disertakan di paket. Unduh yang Anda perlukan dari
+[terminology.ivanmd.id/unduh](https://terminology.ivanmd.id/unduh), simpan tiap berkas sebagai
+`database/seeders/csv/<dataset>.csv`, lalu publikasikan dan jalankan seedernya. Daftar berkas,
+kesesuaian kolom, dan empat ekspor yang dibatasi lisensi (SNOMED CT, LOINC, FHIR term/valueset) ada di
+[Seed data](Seed-Data).
 
 Tabelnya `satusehat_log`, `satusehat_token`, dan `satusehat_queue`. Nama tabel bisa diatur (lihat di bawah),
 jadi instalasi kedua di basis data yang sama tidak bertabrakan.
